@@ -38,6 +38,7 @@ export const shopSettings = defineType({
   icon: HomeIcon,
   groups: [
     { name: "contact", title: "Kontakt", default: true },
+    { name: "hero", title: "Naslovna" },
     { name: "hours", title: "Radno vreme" },
     { name: "location", title: "Lokacija" },
   ],
@@ -90,6 +91,20 @@ export const shopSettings = defineType({
       title: "Instagram profil",
       type: "url",
       group: "contact",
+    }),
+    defineField({
+      name: "heroHeadline",
+      title: "Naslov na vrhu stranice",
+      type: "string",
+      group: "hero",
+      description: "Ako ostane prazno, sajt prikazuje podrazumevani naslov.",
+    }),
+    defineField({
+      name: "heroLine",
+      title: "Rečenica ispod naslova",
+      type: "string",
+      group: "hero",
+      description: "Ako ostane prazno, sajt prikazuje podrazumevanu rečenicu.",
     }),
     defineField({
       name: "openingHours",
