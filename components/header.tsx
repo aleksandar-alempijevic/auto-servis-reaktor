@@ -5,8 +5,11 @@ import Link from "next/link"
 import { Menu, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useMobile } from "@/hooks/use-mobile"
+import { formatPhone, telHref } from "@/lib/contact"
+import { navItems } from "@/lib/nav"
 
-export default function Header() {
+
+export default function Header({ name, addressLine, phone }: { name: string; addressLine: string; phone: string }) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const isMobile = useMobile()
 
@@ -18,23 +21,16 @@ export default function Header() {
     setIsMenuOpen(false)
   }
 
-  const navItems = [
-    { name: "Početna", href: "/" },
-    { name: "Usluge", href: "/usluge" },
-    { name: "Galerija", href: "/galerija" },
-    { name: "Kontakt", href: "/kontakt" },
-  ]
-
   return (
     <header className="w-full">
       <div className="bg-primary text-white py-2 px-4 text-center">
-        <p className="text-sm">Čingrijina 28, Zvezdara</p>
+        <p className="text-sm">{addressLine}</p>
       </div>
 
       <div className="container mx-auto px-4 flex h-16 items-center justify-between">
         <div className="flex items-center">
-          <Link href="/" className="font-bold text-xl">
-            AUTO SERVIS REAKTOR
+          <Link href="/" className="font-bold text-xl uppercase">
+            {name}
           </Link>
         </div>
 
@@ -46,7 +42,7 @@ export default function Header() {
             </Link>
           ))}
           <Button asChild>
-            <Link href="/kontakt">Zakaži servis</Link>
+            <a href={telHref(phone)}>Pozovite {formatPhone(phone)}</a>
           </Button>
         </nav>
 
@@ -71,7 +67,7 @@ export default function Header() {
               </Link>
             ))}
             <Button asChild className="w-full mt-4" onClick={closeMenu}>
-              <Link href="/kontakt">Zakaži servis</Link>
+              <a href={telHref(phone)}>Pozovite {formatPhone(phone)}</a>
             </Button>
           </nav>
         </div>

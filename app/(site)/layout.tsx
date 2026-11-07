@@ -1,10 +1,15 @@
 import type React from "react"
 import type { Metadata } from "next"
 import SiteShell from "@/components/site-shell"
+import { getSettings } from "@/sanity/lib/content"
 
-export const metadata: Metadata = {
-  title: "Auto Servis Reaktor - Zvezdara",
-  description: "Profesionalni auto servis u Zvezdari. Dugogodišnje iskustvo, povoljne cene i kvalitetna usluga.",
+export async function generateMetadata(): Promise<Metadata> {
+  const { name, address } = await getSettings()
+  const place = address?.district ?? address?.city
+  return {
+    title: place ? `${name} - ${place}` : name,
+    description: "Profesionalni auto servis u Zvezdari. Dugogodišnje iskustvo, povoljne cene i kvalitetna usluga.",
+  }
 }
 
 export default function SiteLayout({

@@ -1,19 +1,20 @@
 import Hero from "@/components/hero"
 import WhyUs from "@/components/why-us"
 import Services from "@/components/services"
-import About from "@/components/about"
-import Contact from "@/components/contact"
 import Gallery from "@/components/gallery"
+import Contact from "@/components/contact"
+import { getGallery, getServices, getSettings } from "@/sanity/lib/content"
 
-export default function Home() {
+export default async function Home() {
+  const [settings, services, images] = await Promise.all([getSettings(), getServices(), getGallery()])
+
   return (
     <div className="min-h-screen">
-      <Hero />
+      <Hero phone={settings.phone} />
       <WhyUs />
-      <Services />
-      <About />
-      <Gallery />
-      <Contact />
+      <Services services={services} />
+      <Gallery images={images} />
+      <Contact settings={settings} />
     </div>
   )
 }
