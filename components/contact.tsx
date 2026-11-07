@@ -1,10 +1,11 @@
 import { Navigation } from "lucide-react"
 import AddressLines from "@/components/address-lines"
+import MapEmbed from "@/components/map-embed"
 import BrandIcon from "@/components/brand-icon"
 import ContactAction from "@/components/contact-action"
 import OpeningHoursTable from "@/components/opening-hours-table"
 import SectionHeading from "@/components/section-heading"
-import { BOOKING_MESSAGE, MESSENGER_NAMES, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
+import { BOOKING_MESSAGE, MESSENGER_NAMES, formatAddress, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
 import { bleedX, cn, container, gutterX } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
 
@@ -33,18 +34,12 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
         {location && (
           <div id="lokacija" className="flex scroll-mt-4 flex-col gap-4 [grid-area:map] lg:gap-[18px]">
             <SectionHeading>Gde smo</SectionHeading>
-            {/* Kept as an embedded Google map for now (d18). */}
-            <div className="h-[210px] overflow-hidden rounded-xl border border-line bg-map lg:h-[300px]">
-              <iframe
-                src={mapsEmbedSrc(location)}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                title={`${name} na mapi`}
-              ></iframe>
-            </div>
+            {/* An embedded Google map (d18), loaded on tap (d32). */}
+            <MapEmbed
+              src={mapsEmbedSrc(location)}
+              title={`${name} na mapi`}
+              address={formatAddress(address, "short", " · ")}
+            />
             <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-3">
               <AddressLines address={address} />
               <ContactAction kind="directions" to={location} variant="primary" className="flex px-5 lg:h-12 lg:text-[15px]">
@@ -67,7 +62,7 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
           <ContactAction
             kind="call"
             to={phone}
-            className="inline-flex min-h-11 items-center self-start font-display text-[40px] font-bold leading-none text-ink hover:underline lg:text-[44px]"
+            className="inline-flex min-h-11 items-center self-start font-display-upright text-[40px] font-bold leading-none text-ink hover:underline lg:text-[44px]"
           >
             {formatPhone(phone)}
           </ContactAction>

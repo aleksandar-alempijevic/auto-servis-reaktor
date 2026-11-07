@@ -5,6 +5,12 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
+// A rating as Serbians write it: 4.8 → "4,8".
+export const formatRating = (rating: number) => rating.toFixed(1).replace(".", ",")
+
+// "140 recenzija", "142 recenzije": the word forms for countLabel.
+export const REVIEW_COUNT_WORDS: [string, string, string] = ["recenzija", "recenzije", "recenzija"]
+
 // Serbian counts: 1 usluga, 2–4 usluge, 5+ usluga (11–14 take the last form).
 export function countLabel(n: number, [one, few, many]: [string, string, string]) {
   const lastTwo = n % 100

@@ -8,13 +8,21 @@ import Footer from "@/components/footer"
 import { cn } from "@/lib/utils"
 import { getNavItems, getSettings } from "@/sanity/lib/content"
 
-// Body text in Inter, headings in slanted Barlow Condensed (d15).
+// Body text in Inter, headings in slanted Barlow Condensed (d15). Barlow is loaded as the two
+// faces the page uses, rather than every weight and style combination, which preloaded four
+// font files nothing used: 800 italic for headings, 700 upright for the phone number and the
+// parts brands.
 const inter = Inter({ subsets: ["latin", "latin-ext"], variable: "--font-inter" })
 const barlow = Barlow_Condensed({
   subsets: ["latin", "latin-ext"],
-  weight: ["700", "800"],
-  style: ["normal", "italic"],
+  weight: "800",
+  style: "italic",
   variable: "--font-barlow",
+})
+const barlowUpright = Barlow_Condensed({
+  subsets: ["latin", "latin-ext"],
+  weight: "700",
+  variable: "--font-barlow-upright",
 })
 
 // Draw under the home indicator and gesture bar too, so env(safe-area-inset-*) reports them
@@ -27,10 +35,13 @@ export default async function SiteShell({ children }: { children: React.ReactNod
   const [settings, navItems] = await Promise.all([getSettings(), getNavItems()])
 
   return (
-    <html lang="sr" className={cn(inter.variable, barlow.variable)}>
+    <html lang="sr" className={cn(inter.variable, barlow.variable, barlowUpright.variable)}>
       {/* At least the window's height, so the footer sits at the bottom of short pages.
           Bottom padding on phones keeps the page clear of the contact bar. */}
       <body className="flex min-h-svh flex-col bg-white pb-[var(--bar-h)] font-sans text-ink antialiased lg:pb-0">
+        {/* Points AI assistants at the plain-text summary of the shop (llms.txt). React moves
+            the <link> into <head>. */}
+        <link rel="describedby" href="/llms.txt" type="text/plain" />
         <BrandIconSprite />
         {children}
         <Footer settings={settings} />

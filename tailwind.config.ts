@@ -24,6 +24,7 @@ const config = {
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["var(--font-barlow)", "sans-serif"],
+        "display-upright": ["var(--font-barlow-upright)", "sans-serif"],
       },
       colors: {
         // The shop's palette (d4, d16): red only for actions, the rest near-black, white and light grey.

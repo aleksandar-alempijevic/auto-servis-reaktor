@@ -28,13 +28,18 @@ export const mailHref = (email: string) => `mailto:${email}`
 export type Address = { street: string; district?: string; postalCode?: string; city: string }
 
 // "short": the street and district ("Čingrijina 28, Zvezdara").
-// "city": the line under the street ("11160 Beograd, Zvezdara").
-export function formatAddress(address: Address | undefined, part: "short" | "city", separator = ", ") {
+// "city": the line under the street ("11050 Beograd, Zvezdara").
+// "full": both ("Čingrijina 28, 11050 Beograd, Zvezdara").
+// "area": the district and city ("Zvezdara, Beograd").
+export function formatAddress(address: Address | undefined, part: "short" | "city" | "full" | "area", separator = ", ") {
   if (!address) return ""
-  const pieces =
-    part === "short"
-      ? [address.street, address.district]
-      : [[address.postalCode, address.city].filter(Boolean).join(" "), address.district]
+  const cityLine = [[address.postalCode, address.city].filter(Boolean).join(" "), address.district]
+  const pieces = {
+    short: [address.street, address.district],
+    city: cityLine,
+    full: [address.street, ...cityLine],
+    area: [address.district, address.city],
+  }[part]
   return pieces.filter(Boolean).join(separator)
 }
 
