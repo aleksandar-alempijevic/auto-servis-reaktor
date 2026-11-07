@@ -4,7 +4,7 @@ import { navItemsFor } from "@/lib/nav"
 import type { OpeningHoursRow } from "@/lib/opening-hours"
 import { dataset, projectId } from "../env"
 import { client } from "./client"
-import { GALLERY_QUERY, SERVICES_QUERY, SETTINGS_QUERY } from "./queries"
+import { GALLERY_QUERY, PART_BRANDS_QUERY, REVIEWS_QUERY, SERVICES_QUERY, SETTINGS_QUERY } from "./queries"
 
 export type ShopSettings = {
   name: string
@@ -26,6 +26,9 @@ export type ShopSettings = {
 }
 
 export type Service = { _key: string; title: string; description?: string }
+
+export type Review = { _key: string; name: string; text: string; rating?: number }
+export type Reviews = { googleUrl?: string; googleRating?: number; googleReviewCount?: number; items: Review[] }
 
 type SanityImage = {
   _key: string
@@ -67,6 +70,15 @@ export async function getGallery(): Promise<GalleryImage[]> {
     url: imageUrl.image(image).url(),
     hotspot: image.hotspot,
   }))
+}
+
+export async function getReviews(): Promise<Reviews> {
+  const data = await sanityFetch<(Omit<Reviews, "items"> & { items?: Review[] | null }) | null>(REVIEWS_QUERY)
+  return { ...data, items: data?.items ?? [] }
+}
+
+export async function getPartBrands() {
+  return (await sanityFetch<string[] | null>(PART_BRANDS_QUERY)) ?? []
 }
 
 // The header's section links, leaving out sections that have nothing to show.
