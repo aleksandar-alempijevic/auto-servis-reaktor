@@ -16,6 +16,8 @@ const nextConfig = {
       { source: "/galerija", destination: "/#galerija", permanent: true },
       { source: "/kontakt", destination: "/#kontakt", permanent: true },
       { source: "/po%C4%8Detna", destination: "/", permanent: true },
+      // The same page typed without the accent.
+      { source: "/pocetna", destination: "/", permanent: true },
     ]
   },
 }
