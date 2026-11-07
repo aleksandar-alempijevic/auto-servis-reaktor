@@ -1,110 +1,113 @@
+import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { MapPin, Phone, Mail, Clock } from "lucide-react"
+import { formatPhone, mapsEmbedSrc, mapsHref, telHref, viberHref, whatsappHref } from "@/lib/contact"
+import { describeOpeningHours } from "@/lib/opening-hours"
+import type { ShopSettings } from "@/sanity/lib/content"
 
-export default function Contact() {
+export default function Contact({ settings }: { settings: ShopSettings }) {
+  const { name, phone, email, address, location } = settings
+  const hours = describeOpeningHours(settings.openingHours ?? [])
+
   return (
-    <section className="py-12 bg-white">
+    <section id="kontakt" className="py-12 bg-white scroll-mt-4">
       <div className="container mx-auto px-4">
         <h2 className="text-3xl font-bold mb-8 text-center">Kontaktirajte nas</h2>
 
         <div className="grid md:grid-cols-2 gap-12">
-          <div>
-            <div className="space-y-6">
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row gap-3">
+              <Button size="lg" asChild>
+                <a href={telHref(phone)}>
+                  <Phone className="mr-2 h-4 w-4" />
+                  Pozovite
+                </a>
+              </Button>
+              {settings.viber && (
+                <Button size="lg" variant="outline" asChild>
+                  <a href={viberHref(phone)}>
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    Viber
+                  </a>
+                </Button>
+              )}
+              {settings.whatsapp && (
+                <Button size="lg" variant="outline" asChild>
+                  <a href={whatsappHref(phone)} target="_blank" rel="noopener noreferrer">
+                    <MessageCircle className="mr-2 h-4 w-4" />
+                    WhatsApp
+                  </a>
+                </Button>
+              )}
+            </div>
+
+            {address && (
               <div className="flex items-start space-x-4">
                 <MapPin className="h-6 w-6 text-primary mt-1" />
                 <div>
                   <h3 className="font-medium text-lg">Adresa</h3>
-                  <p className="text-gray-700">Čingrijina 28, Zvezdara, Beograd</p>
+                  <p className="text-gray-700">
+                    {address.street}, {[address.postalCode, address.city].filter(Boolean).join(" ")}
+                    {address.district && `, ${address.district}`}
+                  </p>
+                  {location && (
+                    <a href={mapsHref(location)} target="_blank" rel="noopener noreferrer" className="text-primary underline">
+                      Otvori u mapama
+                    </a>
+                  )}
                 </div>
               </div>
+            )}
 
-              <div className="flex items-start space-x-4">
-                <Phone className="h-6 w-6 text-primary mt-1" />
-                <div>
-                  <h3 className="font-medium text-lg">Telefon</h3>
-                  <p className="text-gray-700">061 28 66 416</p>
-                  <p className="text-gray-700">062 87 25 411</p>
-                </div>
+            <div className="flex items-start space-x-4">
+              <Phone className="h-6 w-6 text-primary mt-1" />
+              <div>
+                <h3 className="font-medium text-lg">Telefon</h3>
+                <a href={telHref(phone)} className="text-gray-700">
+                  {formatPhone(phone)}
+                </a>
               </div>
+            </div>
 
+            {email && (
               <div className="flex items-start space-x-4">
                 <Mail className="h-6 w-6 text-primary mt-1" />
                 <div>
                   <h3 className="font-medium text-lg">Email</h3>
-                  <p className="text-gray-700">info@autoservisreaktor.com</p>
+                  <a href={`mailto:${email}`} className="text-gray-700">
+                    {email}
+                  </a>
                 </div>
               </div>
+            )}
 
-              <div className="flex items-start space-x-4">
-                <Clock className="h-6 w-6 text-primary mt-1" />
-                <div>
-                  <h3 className="font-medium text-lg">Radno vreme</h3>
-                  <p className="text-gray-700">Ponedeljak - Petak: 08:00 - 17:00</p>
-                  <p className="text-gray-700">Subota: 08:00 - 14:00</p>
-                  <p className="text-gray-700">Nedelja: Zatvoreno</p>
-                </div>
+            {hours.length > 0 && (
+            <div className="flex items-start space-x-4">
+              <Clock className="h-6 w-6 text-primary mt-1" />
+              <div>
+                <h3 className="font-medium text-lg">Radno vreme</h3>
+                {hours.map((row) => (
+                  <p key={row.days} className="text-gray-700">
+                    {row.days}: {row.hours}
+                  </p>
+                ))}
               </div>
             </div>
+            )}
+          </div>
 
-            <div className="mt-8 h-[300px] bg-gray-200 rounded-lg overflow-hidden">
+          {location && (
+            <div className="h-[300px] md:h-full min-h-[300px] bg-gray-200 rounded-lg overflow-hidden">
               <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2830.9359901711193!2d20.48211491552803!3d44.79463997909871!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x475a7a9f5fcce9f1%3A0x8a0f9c0c9e5c8e3a!2s%C4%8Cingrijina%2028%2C%20Beograd!5e0!3m2!1sen!2srs!4v1616661234567!5m2!1sen!2srs"
+                src={mapsEmbedSrc(location)}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}
                 allowFullScreen
                 loading="lazy"
-                title="Auto Servis Reaktor lokacija"
+                title={`${name} na mapi`}
               ></iframe>
             </div>
-          </div>
-
-          <div>
-            <form className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label htmlFor="name" className="text-sm font-medium">
-                    Ime i prezime
-                  </label>
-                  <Input id="name" name="name" required />
-                </div>
-
-                <div className="space-y-2">
-                  <label htmlFor="email" className="text-sm font-medium">
-                    Email
-                  </label>
-                  <Input id="email" name="email" type="email" required />
-                </div>
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="phone" className="text-sm font-medium">
-                  Telefon
-                </label>
-                <Input id="phone" name="phone" required />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="subject" className="text-sm font-medium">
-                  Naslov
-                </label>
-                <Input id="subject" name="subject" required />
-              </div>
-
-              <div className="space-y-2">
-                <label htmlFor="message" className="text-sm font-medium">
-                  Poruka
-                </label>
-                <Textarea id="message" name="message" rows={4} required />
-              </div>
-
-              <Button type="submit" className="w-full">
-                Pošalji poruku
-              </Button>
-            </form>
-          </div>
+          )}
         </div>
       </div>
     </section>
