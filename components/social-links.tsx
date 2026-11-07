@@ -37,7 +37,7 @@ export function SocialPills({ facebook, instagram }: Links) {
   const pill = "flex h-11 items-center gap-2 rounded-full border border-line px-3.5 text-sm font-semibold"
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-line pb-3.5">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
       <span className="text-[13px] font-bold tracking-[1.4px] text-subtle">PRATITE NAS</span>
       <div className="flex gap-2.5">
         {facebook && (

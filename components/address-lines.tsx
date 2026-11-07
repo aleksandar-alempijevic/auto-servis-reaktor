@@ -1,7 +1,7 @@
 import { type Address, formatAddress } from "@/lib/contact"
 
-// The shop's street and the line under it, shared by the contact section and the phone menu,
-// which each put their own map buttons next to it.
+// The shop's street and the line under it, shared by the contact section (with the
+// "Navigacija do servisa" button beside it) and the phone menu (as its map link).
 export default function AddressLines({ address }: { address?: Address }) {
   if (!address) return null
   return (
