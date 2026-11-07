@@ -1,11 +1,12 @@
+// Each day's Studio title, stored value, and the name schema.org uses for it in the shop's search record.
 export const DAYS = [
-  { title: "Ponedeljak", value: "mon" },
-  { title: "Utorak", value: "tue" },
-  { title: "Sreda", value: "wed" },
-  { title: "Četvrtak", value: "thu" },
-  { title: "Petak", value: "fri" },
-  { title: "Subota", value: "sat" },
-  { title: "Nedelja", value: "sun" },
+  { title: "Ponedeljak", value: "mon", schemaOrg: "Monday" },
+  { title: "Utorak", value: "tue", schemaOrg: "Tuesday" },
+  { title: "Sreda", value: "wed", schemaOrg: "Wednesday" },
+  { title: "Četvrtak", value: "thu", schemaOrg: "Thursday" },
+  { title: "Petak", value: "fri", schemaOrg: "Friday" },
+  { title: "Subota", value: "sat", schemaOrg: "Saturday" },
+  { title: "Nedelja", value: "sun", schemaOrg: "Sunday" },
 ]
 
 // "otvara u ponedeljak", "otvara u sredu"
@@ -22,6 +23,7 @@ const DAY_ACCUSATIVE: Record<string, string> = {
 const DAY_ORDER = DAYS.map((d) => d.value)
 
 export const dayTitle = (day: string) => DAYS.find((d) => d.value === day)?.title ?? day
+export const schemaOrgDay = (day: string) => DAYS.find((d) => d.value === day)?.schemaOrg ?? day
 
 // Days are stored in the order they were ticked; show them in week order.
 export const sortDays = (days: string[]) => [...days].sort((a, b) => DAY_ORDER.indexOf(a) - DAY_ORDER.indexOf(b))
@@ -52,11 +54,14 @@ export function describeOpeningHours(rows: OpeningHoursRow[]) {
   ]
 }
 
-// The shop's local time: a day value ("mon") and minutes since midnight.
-export type ShopClock = { day: string; minutes: number }
+// The shop's local time: the date ("2026-11-07"), a day value ("mon") and minutes since midnight.
+export type ShopClock = { date: string; day: string; minutes: number }
 
 const belgradeFormat = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Europe/Belgrade",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
   weekday: "short",
   hour: "2-digit",
   minute: "2-digit",
@@ -66,7 +71,11 @@ const belgradeFormat = new Intl.DateTimeFormat("en-GB", {
 export function belgradeClock(date: Date): ShopClock {
   const parts = belgradeFormat.formatToParts(date)
   const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
-  return { day: part("weekday").toLowerCase(), minutes: Number(part("hour")) * 60 + Number(part("minute")) }
+  return {
+    date: `${part("year")}-${part("month")}-${part("day")}`,
+    day: part("weekday").toLowerCase(),
+    minutes: Number(part("hour")) * 60 + Number(part("minute")),
+  }
 }
 
 const toMinutes = (time: string) => {

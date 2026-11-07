@@ -4,6 +4,7 @@ import WhyUs from "@/components/why-us"
 import Services from "@/components/services"
 import Gallery from "@/components/gallery"
 import Contact from "@/components/contact"
+import StructuredData from "@/components/structured-data"
 import { getGallery, getNavItems, getServices, getSettings } from "@/sanity/lib/content"
 
 export default async function Home() {
@@ -16,6 +17,7 @@ export default async function Home() {
 
   return (
     <>
+      <StructuredData settings={settings} />
       <Header settings={settings} navItems={navItems} overHero />
       <main className="flex-1">
         <Hero settings={settings} />

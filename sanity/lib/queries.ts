@@ -1,7 +1,7 @@
 import { defineQuery } from "next-sanity"
 
 export const SETTINGS_QUERY = defineQuery(`*[_id == "shopSettings"][0]{
-  name, heroHeadline, heroLine, phone, viber, whatsapp, email, facebook, instagram,
+  name, heroHeadline, heroLine, announcement, announcementUntil, phone, viber, whatsapp, email, facebook, instagram,
   openingHours[]{days, opens, closes},
   address, location
 }`)

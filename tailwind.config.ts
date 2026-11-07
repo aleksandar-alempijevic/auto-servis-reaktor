@@ -27,6 +27,8 @@ const config = {
         footer: "#1E1F24",
         paper: "#F3F3F2",
         line: "#E4E4E2",
+        // The border of outlined buttons on light backgrounds.
+        edge: "#CFCFCC",
         body: "#4A4A4A",
         subtle: "#5C5C5C",
         // Text and lines on the dark bands.

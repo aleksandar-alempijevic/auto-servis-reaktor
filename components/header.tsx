@@ -1,5 +1,6 @@
 import Image from "next/image"
 import Link from "next/link"
+import Announcement from "@/components/announcement"
 import SiteNav from "@/components/site-nav"
 import { formatAddress } from "@/lib/contact"
 import type { NavItem } from "@/lib/nav"
@@ -9,7 +10,8 @@ import wordmark from "@/public/images/wordmark.jpg"
 
 // The page's banner. On the home page it lies over the logo artwork at the top of the hero
 // (which shows the logo itself), with the address on the left; elsewhere it is a dark bar
-// with the wordmark on the left.
+// with the wordmark on the left. The owner's announcement runs across its top, so on the
+// home page it covers the top of the artwork rather than pushing the hero's band down.
 export default function Header({
   settings,
   navItems,
@@ -23,6 +25,7 @@ export default function Header({
 
   return (
     <header className={cn("text-white", overHero ? "absolute inset-x-0 top-0 z-10" : "bg-night")}>
+      <Announcement text={settings.announcement} until={settings.announcementUntil} />
       <div
         className={cn(
           container,

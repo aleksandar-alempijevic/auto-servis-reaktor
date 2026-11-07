@@ -30,7 +30,7 @@ const subscribe = (onChange: () => void) => {
 let last: ShopClock | null = null
 const getSnapshot = () => {
   const now = belgradeClock(new Date())
-  if (!last || last.day !== now.day || last.minutes !== now.minutes) last = now
+  if (!last || last.date !== now.date || last.minutes !== now.minutes) last = now
   return last
 }
 

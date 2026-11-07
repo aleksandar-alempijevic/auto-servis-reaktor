@@ -4,8 +4,16 @@ const national = (phone: string) => `0${phone.replace(/^\+381/, "")}`
 export const formatPhone = (phone: string) => national(phone).replace(/^(\d{3})(\d{3,4})(\d{3})$/, "$1 $2 $3")
 
 export const telHref = (phone: string) => `tel:${phone}`
-export const viberHref = (phone: string) => `viber://chat?number=${encodeURIComponent(phone)}`
-export const whatsappHref = (phone: string) => `https://wa.me/${phone.replace(/^\+/, "")}`
+// A message, when given, opens the chat with it filled in. WhatsApp documents ?text= for that.
+// Viber documents pre-filled text only for business accounts; draft= is the community form and
+// unverified, and if Viber ignores it the chat still opens, empty.
+export const viberHref = (phone: string, message?: string) =>
+  `viber://chat?number=${encodeURIComponent(phone)}${message ? `&draft=${encodeURIComponent(message)}` : ""}`
+export const whatsappHref = (phone: string, message?: string) =>
+  `https://wa.me/${phone.replace(/^\+/, "")}${message ? `?text=${encodeURIComponent(message)}` : ""}`
+
+// The booking message a visitor sends, completed with their car (d22).
+export const BOOKING_MESSAGE = "Dobar dan! Želim da zakažem termin za servis. Vozilo (marka, model, godište): "
 
 export type LatLng = { lat: number; lng: number }
 
@@ -32,7 +40,11 @@ export function formatAddress(address: Address | undefined, part: "short" | "cit
 
 export type Messenger = "viber" | "whatsapp"
 
-export const MESSENGER_NAMES: Record<Messenger, string> = { viber: "Viber", whatsapp: "WhatsApp" }
+// Each messenger's name, and its genitive for "preko Vibera" / "preko WhatsApp-a".
+export const MESSENGER_NAMES: Record<Messenger, { name: string; genitive: string }> = {
+  viber: { name: "Viber", genitive: "Vibera" },
+  whatsapp: { name: "WhatsApp", genitive: "WhatsApp-a" },
+}
 
 // The messengers the shop takes messages on, as ticked in the Studio.
 export const messengers = (settings: { viber?: boolean; whatsapp?: boolean }) =>

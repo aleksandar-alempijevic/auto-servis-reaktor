@@ -25,7 +25,7 @@ export default function ContactBar({ settings }: { settings: ShopSettings }) {
       {messengers(settings).map((kind) => (
         <ContactAction key={kind} kind={kind} to={phone} variant="bar" className="flex-1">
           <MessageCircle aria-hidden="true" className="size-5" />
-          {MESSENGER_NAMES[kind]}
+          {MESSENGER_NAMES[kind].name}
         </ContactAction>
       ))}
       {location && (
