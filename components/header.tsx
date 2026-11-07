@@ -1,77 +1,44 @@
-"use client"
-
-import { useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
-import { Menu, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { useMobile } from "@/hooks/use-mobile"
-import { formatPhone, telHref } from "@/lib/contact"
-import { navItems } from "@/lib/nav"
+import SiteNav from "@/components/site-nav"
+import { formatAddress } from "@/lib/contact"
+import type { NavItem } from "@/lib/nav"
+import { cn, container } from "@/lib/utils"
+import type { ShopSettings } from "@/sanity/lib/content"
+import wordmark from "@/public/images/wordmark.jpg"
 
-
-export default function Header({ name, addressLine, phone }: { name: string; addressLine: string; phone: string }) {
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
-  const isMobile = useMobile()
-
-  const toggleMenu = () => {
-    setIsMenuOpen(!isMenuOpen)
-  }
-
-  const closeMenu = () => {
-    setIsMenuOpen(false)
-  }
+// The page's banner. On the home page it lies over the logo artwork at the top of the hero
+// (which shows the logo itself), with the address on the left; elsewhere it is a dark bar
+// with the wordmark on the left.
+export default function Header({
+  settings,
+  navItems,
+  overHero = false,
+}: {
+  settings: ShopSettings
+  navItems: NavItem[]
+  overHero?: boolean
+}) {
+  const addressLine = formatAddress(settings.address, "short", " · ")
 
   return (
-    <header className="w-full">
-      <div className="bg-primary text-white py-2 px-4 text-center">
-        <p className="text-sm">{addressLine}</p>
-      </div>
-
-      <div className="container mx-auto px-4 flex h-16 items-center justify-between">
-        <div className="flex items-center">
-          <Link href="/" className="font-bold text-xl uppercase">
-            {name}
+    <header className={cn("text-white", overHero ? "absolute inset-x-0 top-0 z-10" : "bg-night")}>
+      <div
+        className={cn(
+          container,
+          "flex h-[60px] items-center lg:h-[84px] lg:justify-between lg:px-8",
+          overHero ? "justify-end px-2" : "justify-between pl-1 pr-2",
+        )}
+      >
+        {overHero ? (
+          addressLine && <p className="hidden text-xs font-bold uppercase tracking-[2px] text-white/80 lg:block">{addressLine}</p>
+        ) : (
+          <Link href="/" className="flex h-full items-center">
+            <Image src={wordmark} alt={`${settings.name} — početna`} sizes="230px" priority className="h-[46px] w-auto lg:h-16" />
           </Link>
-        </div>
-
-        {/* Desktop Navigation */}
-        <nav className="hidden md:flex items-center space-x-6">
-          {navItems.map((item) => (
-            <Link key={item.name} href={item.href} className="text-sm font-medium transition-colors hover:text-primary">
-              {item.name}
-            </Link>
-          ))}
-          <Button asChild>
-            <a href={telHref(phone)}>Pozovite {formatPhone(phone)}</a>
-          </Button>
-        </nav>
-
-        {/* Mobile Menu Button */}
-        <button className="md:hidden" onClick={toggleMenu} aria-label={isMenuOpen ? "Zatvori meni" : "Otvori meni"}>
-          {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-        </button>
+        )}
+        <SiteNav navItems={navItems} hours={settings.openingHours} />
       </div>
-
-      {/* Mobile Navigation */}
-      {isMobile && isMenuOpen && (
-        <div className="fixed inset-0 top-[88px] z-50 bg-white">
-          <nav className="container mx-auto px-4 py-6 flex flex-col space-y-4">
-            {navItems.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className="text-lg font-medium py-2 transition-colors hover:text-primary"
-                onClick={closeMenu}
-              >
-                {item.name}
-              </Link>
-            ))}
-            <Button asChild className="w-full mt-4" onClick={closeMenu}>
-              <a href={telHref(phone)}>Pozovite {formatPhone(phone)}</a>
-            </Button>
-          </nav>
-        </div>
-      )}
     </header>
   )
 }

@@ -1,73 +1,47 @@
-import Link from "next/link"
-import { Facebook, Instagram, Phone } from "lucide-react"
-import { formatPhone, telHref } from "@/lib/contact"
-import { navItems } from "@/lib/nav"
+import Image from "next/image"
+import { Facebook, Instagram } from "lucide-react"
+import ContactAction from "@/components/contact-action"
+import { formatAddress, formatPhone } from "@/lib/contact"
+import { cn, container } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
+import wordmark from "@/public/images/wordmark.jpg"
+
+const social = "flex size-11 items-center justify-center rounded-[10px] border border-dark-line text-white hover:bg-white/10"
 
 export default function Footer({ settings }: { settings: ShopSettings }) {
-  const { name, phone, email, address, facebook, instagram } = settings
+  const { name, phone, address, facebook, instagram } = settings
+  const place = formatAddress(address, "short")
 
   return (
-    <footer className="bg-gray-900 text-gray-300">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-4">
-            <div className="font-bold text-xl text-white uppercase">{name}</div>
-            <div className="flex space-x-4">
-              {facebook && (
-                <a href={facebook} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                  <Facebook className="h-5 w-5" />
-                  <span className="sr-only">Facebook</span>
-                </a>
-              )}
-              {instagram && (
-                <a href={instagram} target="_blank" rel="noopener noreferrer" className="hover:text-primary transition-colors">
-                  <Instagram className="h-5 w-5" />
-                  <span className="sr-only">Instagram</span>
-                </a>
-              )}
-              <a href={telHref(phone)} className="hover:text-primary transition-colors">
-                <Phone className="h-5 w-5" />
-                <span className="sr-only">Telefon</span>
+    <footer className="bg-footer text-dark-text">
+      <div className={cn(container, "flex flex-col gap-[18px] py-8 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-4 lg:py-9")}>
+        <Image src={wordmark} alt={name} sizes="160px" className="h-11 w-auto self-start lg:self-center" />
+        <p className="text-[13px] lg:text-sm">
+          &copy; {new Date().getFullYear()} {name}
+          {place && ` · ${place}`}
+          <span className="hidden lg:inline">
+            {" · "}
+            <ContactAction kind="call" to={phone} className="hover:underline">
+              {formatPhone(phone)}
+            </ContactAction>
+          </span>
+        </p>
+        {(facebook || instagram) && (
+          <div className="flex gap-2.5">
+            {facebook && (
+              <a href={facebook} target="_blank" rel="noopener noreferrer" className={social}>
+                <Facebook aria-hidden="true" className="size-5" />
+                <span className="sr-only">Facebook</span>
               </a>
-            </div>
+            )}
+            {instagram && (
+              <a href={instagram} target="_blank" rel="noopener noreferrer" className={social}>
+                <Instagram aria-hidden="true" className="size-5" />
+                <span className="sr-only">Instagram</span>
+              </a>
+            )}
           </div>
-
-          <div>
-            <h3 className="font-bold text-white mb-4">Brzi linkovi</h3>
-            <ul className="space-y-2">
-              {navItems
-                .filter((item) => item.href !== "/#pocetna")
-                .map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className="hover:text-primary transition-colors">
-                      {item.name}
-                    </Link>
-                  </li>
-                ))}
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="font-bold text-white mb-4">Kontakt info</h3>
-            <address className="not-italic space-y-2 text-sm">
-              {address && (
-                <>
-                  <p>{address.street}</p>
-                  <p>{[address.district, address.city].filter(Boolean).join(", ")}</p>
-                </>
-              )}
-              <p>Telefon: {formatPhone(phone)}</p>
-              {email && <p>Email: {email}</p>}
-            </address>
-          </div>
-        </div>
-
-        <div className="border-t border-gray-800 mt-8 pt-8 text-sm text-center">
-          <p>
-            &copy; {new Date().getFullYear()} {name}. Sva prava zadržana.
-          </p>
-        </div>
+        )}
       </div>
     </footer>
   )

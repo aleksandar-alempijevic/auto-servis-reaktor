@@ -1,5 +1,6 @@
 import { createImageUrlBuilder } from "@sanity/image-url"
-import type { LatLng } from "@/lib/contact"
+import type { Address, LatLng } from "@/lib/contact"
+import { navItemsFor } from "@/lib/nav"
 import type { OpeningHoursRow } from "@/lib/opening-hours"
 import { dataset, projectId } from "../env"
 import { client } from "./client"
@@ -7,14 +8,17 @@ import { GALLERY_QUERY, SERVICES_QUERY, SETTINGS_QUERY } from "./queries"
 
 export type ShopSettings = {
   name: string
+  heroHeadline?: string
+  heroLine?: string
   phone: string
   viber?: boolean
   whatsapp?: boolean
   email?: string
   facebook?: string
   instagram?: string
-  openingHours?: OpeningHoursRow[]
-  address?: { street: string; district?: string; postalCode?: string; city: string }
+  // Always a list; empty when no hours are set.
+  openingHours: OpeningHoursRow[]
+  address?: Address
   location?: LatLng
 }
 
@@ -38,11 +42,13 @@ export const CONTENT_TAG = "sanity"
 
 const sanityFetch = <T>(query: string) => client.fetch<T>(query, {}, { next: { tags: [CONTENT_TAG], revalidate: false } })
 
-export async function getSettings() {
-  const data = await sanityFetch<ShopSettings | null>(SETTINGS_QUERY)
+export async function getSettings(): Promise<ShopSettings> {
+  const data = await sanityFetch<(Omit<ShopSettings, "openingHours"> & { openingHours?: OpeningHoursRow[] | null }) | null>(
+    SETTINGS_QUERY,
+  )
   // Every page renders the shop's name and phone, so without this document nothing can render.
   if (!data) throw new Error(`Sanity dataset "${dataset}" has no published "Podaci o servisu" (shopSettings) document`)
-  return data
+  return { ...data, openingHours: data.openingHours ?? [] }
 }
 
 export async function getServices() {
@@ -58,4 +64,10 @@ export async function getGallery(): Promise<GalleryImage[]> {
     url: imageUrl.image(image).url(),
     hotspot: image.hotspot,
   }))
+}
+
+// The header's section links, leaving out sections that have nothing to show.
+export async function getNavItems() {
+  const [settings, services, images] = await Promise.all([getSettings(), getServices(), getGallery()])
+  return navItemsFor({ services: services.length, images: images.length, hours: settings.openingHours.length })
 }

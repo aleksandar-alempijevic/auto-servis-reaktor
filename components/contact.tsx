@@ -1,102 +1,39 @@
-import { MapPin, Phone, Mail, Clock, MessageCircle } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import { formatPhone, mapsEmbedSrc, mapsHref, telHref, viberHref, whatsappHref } from "@/lib/contact"
-import { describeOpeningHours } from "@/lib/opening-hours"
+import { Navigation } from "lucide-react"
+import ContactAction from "@/components/contact-action"
+import OpeningHoursTable from "@/components/opening-hours-table"
+import SectionHeading from "@/components/section-heading"
+import { MESSENGER_NAMES, formatAddress, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
+import { cn, container } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
 
+// Hours, the map and the phone/email. Phones stack them; desktop puts hours and
+// contact on the left and the map on the right.
 export default function Contact({ settings }: { settings: ShopSettings }) {
-  const { name, phone, email, address, location } = settings
-  const hours = describeOpeningHours(settings.openingHours ?? [])
+  const { name, phone, email, address, location, openingHours: hours } = settings
+  const messengerNames = messengers(settings)
+    .map((kind) => MESSENGER_NAMES[kind])
+    .join(" ili ")
 
   return (
-    <section id="kontakt" className="py-12 bg-white scroll-mt-4">
-      <div className="container mx-auto px-4">
-        <h2 className="text-3xl font-bold mb-8 text-center">Kontaktirajte nas</h2>
-
-        <div className="grid md:grid-cols-2 gap-12">
-          <div className="space-y-6">
-            <div className="flex flex-col sm:flex-row gap-3">
-              <Button size="lg" asChild>
-                <a href={telHref(phone)}>
-                  <Phone className="mr-2 h-4 w-4" />
-                  Pozovite
-                </a>
-              </Button>
-              {settings.viber && (
-                <Button size="lg" variant="outline" asChild>
-                  <a href={viberHref(phone)}>
-                    <MessageCircle className="mr-2 h-4 w-4" />
-                    Viber
-                  </a>
-                </Button>
-              )}
-              {settings.whatsapp && (
-                <Button size="lg" variant="outline" asChild>
-                  <a href={whatsappHref(phone)} target="_blank" rel="noopener noreferrer">
-                    <MessageCircle className="mr-2 h-4 w-4" />
-                    WhatsApp
-                  </a>
-                </Button>
-              )}
-            </div>
-
-            {address && (
-              <div className="flex items-start space-x-4">
-                <MapPin className="h-6 w-6 text-primary mt-1" />
-                <div>
-                  <h3 className="font-medium text-lg">Adresa</h3>
-                  <p className="text-gray-700">
-                    {address.street}, {[address.postalCode, address.city].filter(Boolean).join(" ")}
-                    {address.district && `, ${address.district}`}
-                  </p>
-                  {location && (
-                    <a href={mapsHref(location)} target="_blank" rel="noopener noreferrer" className="text-primary underline">
-                      Otvori u mapama
-                    </a>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="flex items-start space-x-4">
-              <Phone className="h-6 w-6 text-primary mt-1" />
-              <div>
-                <h3 className="font-medium text-lg">Telefon</h3>
-                <a href={telHref(phone)} className="text-gray-700">
-                  {formatPhone(phone)}
-                </a>
-              </div>
-            </div>
-
-            {email && (
-              <div className="flex items-start space-x-4">
-                <Mail className="h-6 w-6 text-primary mt-1" />
-                <div>
-                  <h3 className="font-medium text-lg">Email</h3>
-                  <a href={`mailto:${email}`} className="text-gray-700">
-                    {email}
-                  </a>
-                </div>
-              </div>
-            )}
-
-            {hours.length > 0 && (
-            <div className="flex items-start space-x-4">
-              <Clock className="h-6 w-6 text-primary mt-1" />
-              <div>
-                <h3 className="font-medium text-lg">Radno vreme</h3>
-                {hours.map((row) => (
-                  <p key={row.days} className="text-gray-700">
-                    {row.days}: {row.hours}
-                  </p>
-                ))}
-              </div>
-            </div>
-            )}
+    <section className="pt-10 lg:py-[72px]">
+      <div
+        className={cn(
+          container,
+          "grid gap-10 [grid-template-areas:'hours'_'map'_'contact'] lg:grid-cols-2 lg:items-start lg:gap-x-10 lg:gap-y-6 lg:[grid-template-areas:'hours_map'_'contact_map']",
+        )}
+      >
+        {hours.length > 0 && (
+          <div id="radno-vreme" className="flex scroll-mt-4 flex-col gap-4 [grid-area:hours] lg:gap-[18px]">
+            <SectionHeading>Radno vreme</SectionHeading>
+            <OpeningHoursTable hours={hours} />
           </div>
+        )}
 
-          {location && (
-            <div className="h-[300px] md:h-full min-h-[300px] bg-gray-200 rounded-lg overflow-hidden">
+        {location && (
+          <div id="lokacija" className="flex scroll-mt-4 flex-col gap-4 [grid-area:map] lg:gap-[18px]">
+            <SectionHeading>Gde smo</SectionHeading>
+            {/* Kept as an embedded Google map for now (d18). */}
+            <div className="h-[210px] overflow-hidden rounded-xl border border-line bg-map lg:h-[300px]">
               <iframe
                 src={mapsEmbedSrc(location)}
                 width="100%"
@@ -107,6 +44,47 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
                 title={`${name} na mapi`}
               ></iframe>
             </div>
+            <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-3">
+              {address && (
+                <address className="flex flex-col gap-0.5 not-italic">
+                  <span className="text-[17px] font-bold lg:text-lg">{address.street}</span>
+                  <span className="text-[15px] text-body">
+                    {formatAddress(address, "city")}
+                  </span>
+                </address>
+              )}
+              <ContactAction
+                kind="directions"
+                to={location}
+                variant="primary"
+                className="flex px-5 lg:h-12 lg:text-[15px]"
+              >
+                <Navigation aria-hidden="true" className="size-5" />
+                Navigacija do servisa
+              </ContactAction>
+            </div>
+          </div>
+        )}
+
+        <div
+          id="kontakt"
+          className="-mx-5 flex scroll-mt-4 flex-col gap-3.5 bg-paper px-5 py-10 [grid-area:contact] lg:mx-0 lg:gap-1.5 lg:bg-transparent lg:p-0"
+        >
+          <SectionHeading className="lg:sr-only">Kontakt</SectionHeading>
+          <ContactAction
+            kind="call"
+            to={phone}
+            className="inline-flex min-h-11 items-center self-start font-display text-[40px] font-bold leading-none text-ink hover:underline lg:text-[44px]"
+          >
+            {formatPhone(phone)}
+          </ContactAction>
+          <p className="text-[15px] text-body lg:hidden">
+            {messengerNames ? `Pozovite ili pošaljite poruku na ${messengerNames}.` : "Pozovite nas."}
+          </p>
+          {email && (
+            <a href={mailHref(email)} className="inline-flex min-h-11 items-center self-start text-base font-semibold text-ink underline underline-offset-2">
+              {email}
+            </a>
           )}
         </div>
       </div>

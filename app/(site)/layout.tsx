@@ -8,7 +8,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const place = address?.district ?? address?.city
   return {
     title: place ? `${name} - ${place}` : name,
-    description: "Profesionalni auto servis u Zvezdari. Dugogodišnje iskustvo, povoljne cene i kvalitetna usluga.",
+    description: "Profesionalni auto servis na Zvezdari. Dugogodišnje iskustvo, povoljne cene i kvalitetna usluga.",
   }
 }
 

@@ -8,6 +8,17 @@ export const DAYS = [
   { title: "Nedelja", value: "sun" },
 ]
 
+// "otvara u ponedeljak", "otvara u sredu"
+const DAY_ACCUSATIVE: Record<string, string> = {
+  mon: "ponedeljak",
+  tue: "utorak",
+  wed: "sredu",
+  thu: "četvrtak",
+  fri: "petak",
+  sat: "subotu",
+  sun: "nedelju",
+}
+
 const DAY_ORDER = DAYS.map((d) => d.value)
 
 export const dayTitle = (day: string) => DAYS.find((d) => d.value === day)?.title ?? day
@@ -36,7 +47,52 @@ export function describeOpeningHours(rows: OpeningHoursRow[]) {
   const covered = new Set(rows.flatMap((r) => r.days))
   const closed = DAY_ORDER.filter((d) => !covered.has(d))
   return [
-    ...sorted.map((r) => ({ days: range(r.days), hours: `${r.opens} – ${r.closes}` })),
-    ...(closed.length ? [{ days: range(closed), hours: "Zatvoreno" }] : []),
+    ...sorted.map((r) => ({ days: range(r.days), dayValues: r.days, hours: `${r.opens} – ${r.closes}` })),
+    ...(closed.length ? [{ days: range(closed), dayValues: closed, hours: "Zatvoreno" }] : []),
   ]
+}
+
+// The shop's local time: a day value ("mon") and minutes since midnight.
+export type ShopClock = { day: string; minutes: number }
+
+const belgradeFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Belgrade",
+  weekday: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+})
+
+export function belgradeClock(date: Date): ShopClock {
+  const parts = belgradeFormat.formatToParts(date)
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? ""
+  return { day: part("weekday").toLowerCase(), minutes: Number(part("hour")) * 60 + Number(part("minute")) }
+}
+
+const toMinutes = (time: string) => {
+  const [hours, minutes] = time.split(":").map(Number)
+  return hours * 60 + minutes
+}
+
+// Whether the shop is open at that moment, as the badge text: "Otvoreno do 16:00" or
+// "Zatvoreno · otvara sutra u 09:00".
+export function describeOpenNow(rows: OpeningHoursRow[], { day, minutes }: ShopClock) {
+  const rowFor = (d: string) => rows.find((r) => r.days.includes(d))
+
+  const today = rowFor(day)
+  if (today && minutes >= toMinutes(today.opens) && minutes < toMinutes(today.closes)) {
+    return { open: true, text: `Otvoreno do ${today.closes}` }
+  }
+  if (today && minutes < toMinutes(today.opens)) {
+    return { open: false, text: `Zatvoreno · otvara u ${today.opens}` }
+  }
+  const start = DAY_ORDER.indexOf(day)
+  for (let offset = 1; offset <= 7; offset++) {
+    const next = DAY_ORDER[(start + offset) % 7]
+    const row = rowFor(next)
+    if (!row) continue
+    const when = offset === 1 ? "sutra" : `u ${DAY_ACCUSATIVE[next]}`
+    return { open: false, text: `Zatvoreno · otvara ${when} u ${row.opens}` }
+  }
+  return { open: false, text: "Zatvoreno" }
 }
