@@ -1,6 +1,7 @@
 import Image from "next/image"
 import Link from "next/link"
 import Announcement from "@/components/announcement"
+import ContactAction from "@/components/contact-action"
 import SiteNav from "@/components/site-nav"
 import { formatAddress } from "@/lib/contact"
 import type { NavItem } from "@/lib/nav"
@@ -34,7 +35,19 @@ export default function Header({
         )}
       >
         {overHero ? (
-          addressLine && <p className="hidden text-xs font-bold uppercase tracking-[2px] text-white/80 lg:block">{addressLine}</p>
+          addressLine &&
+          (settings.location ? (
+            <ContactAction
+              kind="map"
+              to={settings.location}
+              label={`${addressLine} — otvori na mapi`}
+              className="hidden min-h-11 items-center text-xs font-bold uppercase tracking-[2px] text-white/80 underline-offset-4 hover:text-white hover:underline lg:flex"
+            >
+              {addressLine}
+            </ContactAction>
+          ) : (
+            <p className="hidden text-xs font-bold uppercase tracking-[2px] text-white/80 lg:block">{addressLine}</p>
+          ))
         ) : (
           <Link href="/" className="flex h-full items-center">
             <Image src={wordmark} alt={`${settings.name} — početna`} sizes="230px" priority className="h-[46px] w-auto lg:h-16" />
