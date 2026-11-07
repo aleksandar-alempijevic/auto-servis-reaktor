@@ -23,6 +23,10 @@ export default function Header({
   overHero?: boolean
 }) {
   const addressLine = formatAddress(settings.address, "short", " · ")
+  // Desktop only. The padding, offset by the negative margin, gives a focus outline room
+  // around the text without moving it.
+  const addressClass =
+    "-mx-2 hidden min-h-11 items-center rounded px-2 text-xs font-bold uppercase tracking-[2px] text-white/80 underline-offset-4 lg:flex"
 
   return (
     <header className={cn("text-white", overHero ? "absolute inset-x-0 top-0 z-10" : "bg-night")}>
@@ -30,8 +34,9 @@ export default function Header({
       <div
         className={cn(
           container,
-          "flex h-[60px] items-center lg:h-[84px] lg:justify-between lg:px-8",
-          overHero ? "justify-end px-2" : "justify-between pl-1 pr-2",
+          "flex h-[60px] items-center justify-between lg:h-[84px] lg:px-8",
+          // The wordmark image carries its own dark margin, so it sits closer to the edge.
+          !overHero && "pl-[max(0.25rem,env(safe-area-inset-left))]",
         )}
       >
         {overHero ? (
@@ -41,12 +46,12 @@ export default function Header({
               kind="map"
               to={settings.location}
               label={`${addressLine} — otvori na mapi`}
-              className="hidden min-h-11 items-center text-xs font-bold uppercase tracking-[2px] text-white/80 underline-offset-4 hover:text-white hover:underline lg:flex"
+              className={cn(addressClass, "hover:text-white hover:underline")}
             >
               {addressLine}
             </ContactAction>
           ) : (
-            <p className="hidden text-xs font-bold uppercase tracking-[2px] text-white/80 lg:block">{addressLine}</p>
+            <p className={addressClass}>{addressLine}</p>
           ))
         ) : (
           <Link href="/" className="flex h-full items-center">

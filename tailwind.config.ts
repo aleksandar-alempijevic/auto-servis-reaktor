@@ -12,6 +12,15 @@ const config = {
   prefix: "",
   theme: {
     extend: {
+      // The phone menu slides up and its backdrop fades in; both only with motion allowed.
+      keyframes: {
+        "sheet-up": { from: { transform: "translateY(100%)" }, to: { transform: "translateY(0)" } },
+        "fade-in": { from: { opacity: "0" }, to: { opacity: "1" } },
+      },
+      animation: {
+        "sheet-up": "sheet-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "fade-in": "fade-in 220ms ease-out",
+      },
       fontFamily: {
         sans: ["var(--font-inter)", "system-ui", "sans-serif"],
         display: ["var(--font-barlow)", "sans-serif"],
@@ -37,6 +46,8 @@ const config = {
         open: { DEFAULT: "#E7F2EA", text: "#1E6B36", dot: "#23843F" },
         closed: { DEFAULT: "#F1F1F0", dot: "#8A8A8A" },
         map: "#E9ECEE",
+        // Brand icon colours, as Simple Icons lists them.
+        brand: { viber: "#7360F2", whatsapp: "#25D366", facebook: "#0866FF", instagram: "#FF0069" },
       },
     },
   },

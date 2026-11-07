@@ -6,6 +6,7 @@ import {
   viberHref,
   whatsappHref,
 } from "@/lib/contact"
+import { type ButtonVariant, buttonClass } from "@/lib/button-classes"
 import { cn } from "@/lib/utils"
 
 // Every way a visitor reaches the shop goes through ContactAction, so each link's address is
@@ -25,22 +26,6 @@ type Kind = keyof Kinds
 type Target = { [K in Kind]: Parameters<Kinds[K]["href"]>[0] }
 const table: { [K in Kind]: { href: (to: Target[K], message?: string) => string; newTab: boolean } } = kinds
 
-const variants = {
-  // Red button: the main action.
-  primary:
-    "inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] bg-action px-[22px] text-base font-bold text-white transition-colors hover:bg-action-hover",
-  // Outlined button on a dark background.
-  "outline-dark":
-    "inline-flex h-[52px] items-center rounded-[10px] border border-white/55 px-5 text-base font-semibold text-white transition-colors hover:bg-white/10",
-  // Outlined button on a light background.
-  outline:
-    "inline-flex h-[52px] items-center justify-center gap-2 rounded-[10px] border border-edge bg-white px-5 text-base font-semibold text-ink transition-colors hover:border-ink",
-  // A secondary button in the phone contact bar.
-  bar: "flex flex-col items-center justify-center gap-[3px] rounded-[10px] border border-line text-xs font-semibold text-ink",
-}
-
-export const buttonClass = (variant: keyof typeof variants) => variants[variant]
-
 export default function ContactAction<K extends Kind>({
   kind,
   to,
@@ -54,7 +39,7 @@ export default function ContactAction<K extends Kind>({
   to: Target[K]
   // A message to open the chat with (Viber and WhatsApp only).
   message?: string
-  variant?: keyof typeof variants
+  variant?: ButtonVariant
   // The accessible name, when the visible text alone would be ambiguous.
   label?: string
   className?: string
@@ -67,7 +52,7 @@ export default function ContactAction<K extends Kind>({
       data-contact={kind}
       aria-label={label}
       {...(newTab && { target: "_blank", rel: "noopener noreferrer" })}
-      className={cn(variant && variants[variant], className)}
+      className={cn(variant && buttonClass(variant), className)}
     >
       {children}
     </a>
