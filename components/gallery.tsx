@@ -1,11 +1,12 @@
 "use client"
 
+import type React from "react"
 import { useCallback, useState } from "react"
 import { Image } from "next-sanity/image"
 import { ArrowRight, ChevronLeft, ChevronRight, X } from "lucide-react"
 import SectionHeading from "@/components/section-heading"
 import { useModal } from "@/lib/use-modal"
-import { cn, container, countLabel } from "@/lib/utils"
+import { bleedRight, cn, container, countLabel, gutterRight } from "@/lib/utils"
 import type { GalleryImage } from "@/sanity/lib/content"
 
 // The photo viewer's round icon buttons on the dark overlay.
@@ -29,7 +30,8 @@ const MOSAIC = [
 const objectPosition = (image: GalleryImage) =>
   image.hotspot ? `${image.hotspot.x * 100}% ${image.hotspot.y * 100}%` : undefined
 
-export default function Gallery({ images }: { images: GalleryImage[] }) {
+// `socialCard` (rendered on the server) closes the band, inside its dark background.
+export default function Gallery({ images, socialCard }: { images: GalleryImage[]; socialCard?: React.ReactNode }) {
   const [showAll, setShowAll] = useState(false)
   const [lightboxOpen, setLightboxOpen] = useState(false)
   const [currentImageIndex, setCurrentImageIndex] = useState(0)
@@ -121,7 +123,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
           ) : (
             <>
               {/* Phones: a row of photos with captions to swipe through. */}
-              <ul className="-mr-5 flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2 pr-5 lg:hidden">
+              <ul className={cn(bleedRight, gutterRight, "flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-2 lg:hidden")}>
                 {images.map((image, index) => (
                   <li key={image._key} className="flex w-[250px] flex-none snap-start flex-col gap-2">
                     {thumbnail(image, index, "h-80 w-full", "250px")}
@@ -143,6 +145,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
         </div>
 
         {toggle("self-start lg:hidden")}
+        {socialCard}
       </div>
 
       {/* Lightbox */}

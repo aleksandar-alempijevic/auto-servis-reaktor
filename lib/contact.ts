@@ -49,3 +49,18 @@ export const MESSENGER_NAMES: Record<Messenger, { name: string; genitive: string
 // The messengers the shop takes messages on, as ticked in the Studio.
 export const messengers = (settings: { viber?: boolean; whatsapp?: boolean }) =>
   (["viber", "whatsapp"] as const).filter((kind) => settings[kind])
+
+// Instagram paths that are not profiles (posts, reels and the like).
+const INSTAGRAM_NON_PROFILE = new Set(["p", "reel", "reels", "tv", "stories", "explore", "accounts"])
+
+// "@autoservis_reaktor" from "https://www.instagram.com/autoservis_reaktor/". Anything that
+// isn't a profile address, or isn't an address at all, gives "Instagram".
+export function instagramHandle(url: string) {
+  try {
+    const name = new URL(url).pathname.split("/").filter(Boolean)[0]
+    if (name && /^[A-Za-z0-9._]+$/.test(name) && !INSTAGRAM_NON_PROFILE.has(name)) return `@${name}`
+  } catch {
+    // Not a valid URL.
+  }
+  return "Instagram"
+}

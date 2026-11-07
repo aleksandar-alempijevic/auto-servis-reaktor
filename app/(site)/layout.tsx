@@ -4,6 +4,8 @@ import SiteShell from "@/components/site-shell"
 import { SITE_URL } from "@/lib/site"
 import { getSettings } from "@/sanity/lib/content"
 
+export { viewport } from "@/components/site-shell"
+
 export async function generateMetadata(): Promise<Metadata> {
   const { name, address } = await getSettings()
   const place = address?.district ?? address?.city

@@ -1,9 +1,11 @@
-import { MessageCircle, Navigation } from "lucide-react"
+import { Navigation } from "lucide-react"
+import AddressLines from "@/components/address-lines"
+import BrandIcon from "@/components/brand-icon"
 import ContactAction from "@/components/contact-action"
 import OpeningHoursTable from "@/components/opening-hours-table"
 import SectionHeading from "@/components/section-heading"
-import { BOOKING_MESSAGE, MESSENGER_NAMES, formatAddress, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
-import { cn, container } from "@/lib/utils"
+import { BOOKING_MESSAGE, MESSENGER_NAMES, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
+import { bleedX, cn, container, gutterX } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
 
 // Hours, the map and the phone/email. Phones stack them; desktop puts hours and
@@ -44,20 +46,8 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
               ></iframe>
             </div>
             <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-3">
-              {address && (
-                <address className="flex flex-col gap-0.5 not-italic">
-                  <span className="text-[17px] font-bold lg:text-lg">{address.street}</span>
-                  <span className="text-[15px] text-body">
-                    {formatAddress(address, "city")}
-                  </span>
-                </address>
-              )}
-              <ContactAction
-                kind="directions"
-                to={location}
-                variant="primary"
-                className="flex px-5 lg:h-12 lg:text-[15px]"
-              >
+              <AddressLines address={address} />
+              <ContactAction kind="directions" to={location} variant="primary" className="flex px-5 lg:h-12 lg:text-[15px]">
                 <Navigation aria-hidden="true" className="size-5" />
                 Navigacija do servisa
               </ContactAction>
@@ -67,7 +57,11 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
 
         <div
           id="kontakt"
-          className="-mx-5 flex scroll-mt-4 flex-col gap-3.5 bg-paper px-5 py-10 [grid-area:contact] lg:mx-0 lg:gap-1.5 lg:bg-transparent lg:p-0"
+          className={cn(
+            bleedX,
+            gutterX,
+            "flex scroll-mt-4 flex-col gap-3.5 bg-paper py-10 [grid-area:contact] lg:mx-0 lg:gap-1.5 lg:bg-transparent lg:p-0",
+          )}
         >
           <SectionHeading className="lg:sr-only">Kontakt</SectionHeading>
           <ContactAction
@@ -92,7 +86,7 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
             <div className="mt-4 flex flex-col gap-3 lg:mt-6">
               <h3 className="font-display text-[28px] font-extrabold uppercase italic leading-none">Zakažite termin</h3>
               <p className="text-[15px] text-body">Pišite nam i navedite marku, model i godište vozila.</p>
-              <div className="flex flex-wrap gap-2.5">
+              <div className="grid grid-cols-2 gap-2.5 lg:flex lg:flex-wrap">
                 {messengerKinds.map((kind) => (
                   <ContactAction
                     key={kind}
@@ -100,9 +94,10 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
                     to={phone}
                     message={BOOKING_MESSAGE}
                     variant="outline"
+                    className="gap-2.5"
                     label={`Zakažite termin preko ${MESSENGER_NAMES[kind].genitive}`}
                   >
-                    <MessageCircle aria-hidden="true" className="size-5" />
+                    <BrandIcon brand={kind} />
                     {MESSENGER_NAMES[kind].name}
                   </ContactAction>
                 ))}

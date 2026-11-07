@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 
 const badge = "inline-flex h-7 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 text-xs font-semibold leading-4"
 
-// "Otvoreno do 16:00" / "Zatvoreno · otvara u 09:00", from the hours in Sanity and the time in Belgrade.
+// "Otvoreno do 16:00" / "Zatvoreno · otvaramo u 09:00", from the hours in Sanity and the time in Belgrade.
 export default function OpenBadge({ hours, className }: { hours: OpeningHoursRow[]; className?: string }) {
   const clock = useShopClock()
   if (hours.length === 0) return null

@@ -1,4 +1,5 @@
 import Image from "next/image"
+import BrandIcon from "@/components/brand-icon"
 import ContactAction from "@/components/contact-action"
 import OpenBadge from "@/components/open-badge"
 import { MESSENGER_NAMES, formatAddress, formatPhone, messengers } from "@/lib/contact"
@@ -50,6 +51,7 @@ export default function Hero({ settings }: { settings: ShopSettings }) {
             </ContactAction>
             {messengers(settings).map((kind) => (
               <ContactAction key={kind} kind={kind} to={phone} variant="outline-dark">
+                <BrandIcon brand={kind} tone="current" />
                 {MESSENGER_NAMES[kind].name}
               </ContactAction>
             ))}

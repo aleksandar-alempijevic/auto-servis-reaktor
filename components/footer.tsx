@@ -1,6 +1,6 @@
 import Image from "next/image"
-import { Facebook, Instagram } from "lucide-react"
 import ContactAction from "@/components/contact-action"
+import { SocialLink } from "@/components/social-links"
 import { formatAddress, formatPhone } from "@/lib/contact"
 import { cn, container } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
@@ -29,16 +29,14 @@ export default function Footer({ settings }: { settings: ShopSettings }) {
         {(facebook || instagram) && (
           <div className="flex gap-2.5">
             {facebook && (
-              <a href={facebook} target="_blank" rel="noopener noreferrer" className={social}>
-                <Facebook aria-hidden="true" className="size-5" />
+              <SocialLink brand="facebook" href={facebook} iconTone="current" iconClassName="size-5" className={social}>
                 <span className="sr-only">Facebook</span>
-              </a>
+              </SocialLink>
             )}
             {instagram && (
-              <a href={instagram} target="_blank" rel="noopener noreferrer" className={social}>
-                <Instagram aria-hidden="true" className="size-5" />
+              <SocialLink brand="instagram" href={instagram} iconTone="current" iconClassName="size-5" className={social}>
                 <span className="sr-only">Instagram</span>
-              </a>
+              </SocialLink>
             )}
           </div>
         )}

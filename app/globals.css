@@ -3,6 +3,11 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    /* The phone contact bar's height, clear of the home indicator or gesture bar. The body is
+       padded by it so nothing on the page hides behind the bar. */
+    --bar-h: calc(5rem + env(safe-area-inset-bottom));
+  }
   * {
     @apply border-line;
   }

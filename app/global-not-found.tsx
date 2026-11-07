@@ -2,9 +2,11 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import Header from "@/components/header"
 import SiteShell from "@/components/site-shell"
-import { buttonClass } from "@/components/contact-action"
+import { buttonClass } from "@/lib/button-classes"
 import { cn, container } from "@/lib/utils"
 import { getNavItems, getSettings } from "@/sanity/lib/content"
+
+export { viewport } from "@/components/site-shell"
 
 export const metadata: Metadata = {
   title: "Stranica nije pronađena - Auto Servis Reaktor",

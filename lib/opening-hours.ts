@@ -9,7 +9,7 @@ export const DAYS = [
   { title: "Nedelja", value: "sun", schemaOrg: "Sunday" },
 ]
 
-// "otvara u ponedeljak", "otvara u sredu"
+// "otvaramo u ponedeljak", "otvaramo u sredu"
 const DAY_ACCUSATIVE: Record<string, string> = {
   mon: "ponedeljak",
   tue: "utorak",
@@ -84,7 +84,7 @@ const toMinutes = (time: string) => {
 }
 
 // Whether the shop is open at that moment, as the badge text: "Otvoreno do 16:00" or
-// "Zatvoreno · otvara sutra u 09:00".
+// "Zatvoreno · otvaramo sutra u 09:00".
 export function describeOpenNow(rows: OpeningHoursRow[], { day, minutes }: ShopClock) {
   const rowFor = (d: string) => rows.find((r) => r.days.includes(d))
 
@@ -93,7 +93,7 @@ export function describeOpenNow(rows: OpeningHoursRow[], { day, minutes }: ShopC
     return { open: true, text: `Otvoreno do ${today.closes}` }
   }
   if (today && minutes < toMinutes(today.opens)) {
-    return { open: false, text: `Zatvoreno · otvara u ${today.opens}` }
+    return { open: false, text: `Zatvoreno · otvaramo u ${today.opens}` }
   }
   const start = DAY_ORDER.indexOf(day)
   for (let offset = 1; offset <= 7; offset++) {
@@ -101,7 +101,7 @@ export function describeOpenNow(rows: OpeningHoursRow[], { day, minutes }: ShopC
     const row = rowFor(next)
     if (!row) continue
     const when = offset === 1 ? "sutra" : `u ${DAY_ACCUSATIVE[next]}`
-    return { open: false, text: `Zatvoreno · otvara ${when} u ${row.opens}` }
+    return { open: false, text: `Zatvoreno · otvaramo ${when} u ${row.opens}` }
   }
   return { open: false, text: "Zatvoreno" }
 }
