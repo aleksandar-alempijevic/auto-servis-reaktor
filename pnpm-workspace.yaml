@@ -1,0 +1,3 @@
+allowBuilds:
+  # sharp ships prebuilt binaries as optional packages; its install script is only a fallback.
+  sharp: false
