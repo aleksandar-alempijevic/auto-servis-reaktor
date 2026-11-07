@@ -1,7 +1,7 @@
 import { ArrowUpRight, Star } from "lucide-react"
 import SectionHeading from "@/components/section-heading"
 import { buttonClass } from "@/lib/button-classes"
-import { bleedRight, cn, container, countLabel, gutterRight } from "@/lib/utils"
+import { REVIEW_COUNT_WORDS, bleedRight, cn, container, countLabel, formatRating, gutterRight } from "@/lib/utils"
 import type { Reviews as ReviewsContent } from "@/sanity/lib/content"
 
 // The rating as five stars, read out as "4 od 5 zvezdica". Only for the 1–5 the Studio allows.
@@ -25,7 +25,7 @@ function Stars({ rating }: { rating?: number }) {
 // numbers are set.
 function GoogleSummary({ rating, count }: { rating?: number; count?: number }) {
   if (!rating || !count) return null
-  const score = rating.toFixed(1).replace(".", ",")
+  const score = formatRating(rating)
   return (
     <p
       role="img"
@@ -35,7 +35,7 @@ function GoogleSummary({ rating, count }: { rating?: number; count?: number }) {
       {score}
       <Star aria-hidden="true" className="size-4 fill-ink text-ink" />
       <span className="text-subtle">·</span>
-      {countLabel(count, ["recenzija", "recenzije", "recenzija"])} na Google-u
+      {countLabel(count, REVIEW_COUNT_WORDS)} na Google-u
     </p>
   )
 }

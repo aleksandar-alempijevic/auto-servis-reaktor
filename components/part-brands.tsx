@@ -13,7 +13,7 @@ export default function PartBrands({ brands }: { brands: string[] }) {
           <SectionHeading id="proverene-marke" className="flex-none text-2xl lg:text-[28px]">
             Koristimo proverene delove
           </SectionHeading>
-          <ul className="flex flex-wrap gap-x-6 gap-y-1.5 font-display text-[22px] font-bold uppercase leading-tight tracking-[0.5px] text-body lg:text-2xl">
+          <ul className="flex flex-wrap gap-x-6 gap-y-1.5 font-display-upright text-[22px] font-bold uppercase leading-tight tracking-[0.5px] text-body lg:text-2xl">
             {brands.map((brand, index) => (
               <li key={`${index}-${brand}`}>{brand}</li>
             ))}

@@ -22,7 +22,7 @@ export default async function Home() {
 
   return (
     <>
-      <StructuredData settings={settings} />
+      <StructuredData settings={settings} services={services} />
       <Header settings={settings} navItems={navItems} overHero />
       <main className="flex-1">
         <Hero settings={settings} />
