@@ -13,8 +13,8 @@ import { useModal } from "@/lib/use-modal"
 import { DESKTOP_MEDIA_QUERY, cn, gutterX, gutterXTight } from "@/lib/utils"
 
 // "Meni" in the phone contact bar (d28): a panel that slides up from the bottom, within
-// reach of the thumb, with the social links (`social`, d29), the section links, the open-now
-// badge, the address with its map actions (`children`, rendered on the server) and the
+// reach of the thumb, with the social links (`social`, d29), the section links, the address
+// as a map link (`children`, rendered on the server), and the open-now badge over the
 // opening hours. It opens with focus on the first section link; the social links sit above
 // it visually but come first only for Shift+Tab. Its close button sits where the bar was.
 // The panel is rendered at the end of <body>, outside the bar's "Brzi kontakt" landmark.
@@ -68,9 +68,16 @@ export default function PhoneMenu({
               role="dialog"
               aria-modal="true"
               aria-label="Meni"
-              className="absolute inset-x-0 bottom-0 flex max-h-[88svh] flex-col rounded-t-2xl bg-white text-ink shadow-[0_-6px_18px_rgba(0,0,0,0.12)] motion-safe:animate-sheet-up"
+              className="absolute inset-x-0 bottom-0 flex max-h-[92svh] flex-col rounded-t-2xl bg-white text-ink shadow-[0_-6px_18px_rgba(0,0,0,0.12)] motion-safe:animate-sheet-up"
             >
-              <div className={cn(gutterX, "flex flex-col gap-6 overflow-y-auto overscroll-contain pb-6 pt-5")}>
+              {/* The spacing scales with the screen height: roomy on a 844px-tall phone (28px between
+                  groups, 24px padding), tighter on shorter ones so the menu still fits at 780px. */}
+              <div
+                className={cn(
+                  gutterX,
+                  "flex flex-col gap-[clamp(1.125rem,calc(16.67svh-112.7px),1.75rem)] overflow-y-auto overscroll-contain py-[clamp(1rem,calc(12.5svh-81.5px),1.5rem)]",
+                )}
+              >
                 {social}
                 <nav aria-label="Glavni meni" className="flex flex-col">
                   {navItems.map((item, index) => (
@@ -78,16 +85,20 @@ export default function PhoneMenu({
                       key={item.href}
                       ref={index === 0 ? firstLinkRef : undefined}
                       href={item.href}
-                      className="border-b border-line py-3 font-display text-[32px] font-extrabold uppercase italic leading-none"
+                      className="flex h-[clamp(48px,calc(6.25svh-0.75px),52px)] items-center border-b border-line font-display text-[clamp(28px,calc(3.125svh+3.625px),30px)] font-extrabold uppercase italic leading-none last:border-b-0"
                       onClick={close}
                     >
                       {item.name}
                     </a>
                   ))}
                 </nav>
-                <OpenBadge hours={hours} className="self-start" />
                 {children}
-                {hours.length > 0 && <OpeningHoursTable hours={hours} />}
+                {hours.length > 0 && (
+                  <div className="flex flex-col gap-3">
+                    <OpenBadge hours={hours} className="self-start" />
+                    <OpeningHoursTable hours={hours} />
+                  </div>
+                )}
               </div>
               <div className={cn(gutterXTight, "border-t border-line pb-[calc(0.875rem+env(safe-area-inset-bottom))] pt-2.5")}>
                 <button

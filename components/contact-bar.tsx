@@ -1,10 +1,10 @@
-import { MapPin, Navigation, Phone } from "lucide-react"
+import { ChevronRight, MapPin, Phone } from "lucide-react"
 import AddressLines from "@/components/address-lines"
 import BrandIcon from "@/components/brand-icon"
 import ContactAction from "@/components/contact-action"
 import PhoneMenu from "@/components/phone-menu"
 import { SocialPills } from "@/components/social-links"
-import { MESSENGER_NAMES, messengers } from "@/lib/contact"
+import { MESSENGER_NAMES, formatAddress, messengers } from "@/lib/contact"
 import type { NavItem } from "@/lib/nav"
 import { cn, gutterXTight } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
@@ -43,22 +43,22 @@ export default function ContactBar({ settings, navItems }: { settings: ShopSetti
         hours={settings.openingHours}
         social={<SocialPills facebook={settings.facebook} instagram={settings.instagram} />}
       >
-        {(address || location) && (
-          <div className="flex flex-col gap-3">
-            <AddressLines address={address} />
-            {location && (
-              <div className="flex gap-2.5">
-                <ContactAction kind="directions" to={location} variant="primary" className="flex-1 px-4">
-                  <Navigation aria-hidden="true" className="size-5" />
-                  Navigacija
-                </ContactAction>
-                <ContactAction kind="map" to={location} variant="outline" className="flex-1 px-4">
-                  <MapPin aria-hidden="true" className="size-5" />
-                  Mapa
-                </ContactAction>
-              </div>
-            )}
-          </div>
+        {/* The address is itself the way to the map: one row that opens the shop's pin. */}
+        {location ? (
+          <ContactAction
+            kind="map"
+            to={location}
+            label={address ? `${formatAddress(address, "full")} — otvori na mapi` : undefined}
+            className="flex min-h-16 items-center gap-3.5 rounded-xl border border-line px-4 py-3 transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink active:bg-paper"
+          >
+            <MapPin aria-hidden="true" className="size-5 flex-none" />
+            <div className="min-w-0 flex-1">
+              {address ? <AddressLines address={address} /> : <span className="font-semibold">Otvori na mapi</span>}
+            </div>
+            <ChevronRight aria-hidden="true" className="size-5 flex-none text-subtle" />
+          </ContactAction>
+        ) : (
+          <AddressLines address={address} />
         )}
       </PhoneMenu>
     </nav>
