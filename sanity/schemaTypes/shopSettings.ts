@@ -1,8 +1,11 @@
 import { defineArrayMember, defineField, defineType } from "sanity"
 import { HomeIcon } from "@sanity/icons/Home"
-import { DAYS, dayTitle, sortDays } from "@/lib/opening-hours"
+import { DAYS, belgradeClock, dayTitle, sortDays } from "@/lib/opening-hours"
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
+
+// Long enough for one sentence, short enough to fit in three lines on a phone.
+const ANNOUNCEMENT_MAX = 140
 
 type OpeningHoursRow = { days?: string[]; opens?: string; closes?: string }
 
@@ -39,6 +42,7 @@ export const shopSettings = defineType({
   groups: [
     { name: "contact", title: "Kontakt", default: true },
     { name: "hero", title: "Naslovna" },
+    { name: "notice", title: "Obaveštenje" },
     { name: "hours", title: "Radno vreme" },
     { name: "location", title: "Lokacija" },
   ],
@@ -105,6 +109,30 @@ export const shopSettings = defineType({
       type: "string",
       group: "hero",
       description: "Ako ostane prazno, sajt prikazuje podrazumevanu rečenicu.",
+    }),
+    defineField({
+      name: "announcement",
+      title: "Tekst obaveštenja",
+      type: "string",
+      group: "notice",
+      description:
+        "Kratko obaveštenje na vrhu stranice, na primer o praznicima ili danima kada servis ne radi. Ako ostane prazno, obaveštenje se ne prikazuje.",
+      validation: (rule) => rule.max(ANNOUNCEMENT_MAX).error(`Najviše ${ANNOUNCEMENT_MAX} znakova`),
+    }),
+    defineField({
+      name: "announcementUntil",
+      title: "Prikazuj do",
+      type: "date",
+      group: "notice",
+      description: "Poslednji dan kada se obaveštenje prikazuje. Ako ostane prazno, prikazuje se dok se tekst ne obriše.",
+      options: { dateFormat: "DD.MM.YYYY." },
+      // Dates are "2026-12-31", so they compare as text.
+      validation: (rule) =>
+        rule
+          .custom((date: string | undefined) =>
+            date && date < belgradeClock(new Date()).date ? "Ovaj datum je prošao, pa se obaveštenje ne prikazuje" : true,
+          )
+          .warning(),
     }),
     defineField({
       name: "openingHours",

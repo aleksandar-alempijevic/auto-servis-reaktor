@@ -50,7 +50,7 @@ export default function Hero({ settings }: { settings: ShopSettings }) {
             </ContactAction>
             {messengers(settings).map((kind) => (
               <ContactAction key={kind} kind={kind} to={phone} variant="outline-dark">
-                {MESSENGER_NAMES[kind]}
+                {MESSENGER_NAMES[kind].name}
               </ContactAction>
             ))}
           </div>

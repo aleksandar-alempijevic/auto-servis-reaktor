@@ -1,8 +1,8 @@
-import { Navigation } from "lucide-react"
+import { MessageCircle, Navigation } from "lucide-react"
 import ContactAction from "@/components/contact-action"
 import OpeningHoursTable from "@/components/opening-hours-table"
 import SectionHeading from "@/components/section-heading"
-import { MESSENGER_NAMES, formatAddress, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
+import { BOOKING_MESSAGE, MESSENGER_NAMES, formatAddress, formatPhone, mailHref, mapsEmbedSrc, messengers } from "@/lib/contact"
 import { cn, container } from "@/lib/utils"
 import type { ShopSettings } from "@/sanity/lib/content"
 
@@ -10,9 +10,8 @@ import type { ShopSettings } from "@/sanity/lib/content"
 // contact on the left and the map on the right.
 export default function Contact({ settings }: { settings: ShopSettings }) {
   const { name, phone, email, address, location, openingHours: hours } = settings
-  const messengerNames = messengers(settings)
-    .map((kind) => MESSENGER_NAMES[kind])
-    .join(" ili ")
+  const messengerKinds = messengers(settings)
+  const messengerNames = messengerKinds.map((kind) => MESSENGER_NAMES[kind].name).join(" ili ")
 
   return (
     <section className="pt-10 lg:py-[72px]">
@@ -85,6 +84,30 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
             <a href={mailHref(email)} className="inline-flex min-h-11 items-center self-start text-base font-semibold text-ink underline underline-offset-2">
               {email}
             </a>
+          )}
+
+          {/* Booking by message (d22): the chat opens with a booking request where the app supports a
+              pre-filled message (WhatsApp does; Viber may not), so the line above the buttons doesn't rely on it. */}
+          {messengerKinds.length > 0 && (
+            <div className="mt-4 flex flex-col gap-3 lg:mt-6">
+              <h3 className="font-display text-[28px] font-extrabold uppercase italic leading-none">Zakažite termin</h3>
+              <p className="text-[15px] text-body">Pišite nam i navedite marku, model i godište vozila.</p>
+              <div className="flex flex-wrap gap-2.5">
+                {messengerKinds.map((kind) => (
+                  <ContactAction
+                    key={kind}
+                    kind={kind}
+                    to={phone}
+                    message={BOOKING_MESSAGE}
+                    variant="outline"
+                    label={`Zakažite termin preko ${MESSENGER_NAMES[kind].genitive}`}
+                  >
+                    <MessageCircle aria-hidden="true" className="size-5" />
+                    {MESSENGER_NAMES[kind].name}
+                  </ContactAction>
+                ))}
+              </div>
+            </div>
           )}
         </div>
       </div>

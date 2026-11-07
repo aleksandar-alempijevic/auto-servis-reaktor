@@ -10,6 +10,9 @@ export type ShopSettings = {
   name: string
   heroHeadline?: string
   heroLine?: string
+  announcement?: string
+  // The last day the announcement shows, as "2026-12-31".
+  announcementUntil?: string
   phone: string
   viber?: boolean
   whatsapp?: boolean
