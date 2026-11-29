@@ -12,7 +12,8 @@ import type { ShopSettings } from "@/sanity/lib/content"
 // Hours, the map and the phone/email. Phones stack them; desktop puts hours and
 // contact on the left and the map on the right.
 export default function Contact({ settings }: { settings: ShopSettings }) {
-  const { name, phone, email, address, location, openingHours: hours } = settings
+  const { name, phone, email, address, location, mapEmbed, openingHours: hours } = settings
+  const mapSrc = mapsEmbedSrc(mapEmbed)
   const messengerKinds = messengers(settings)
   const messengerNames = messengerKinds.map((kind) => MESSENGER_NAMES[kind].name).join(" ili ")
 
@@ -31,21 +32,19 @@ export default function Contact({ settings }: { settings: ShopSettings }) {
           </div>
         )}
 
-        {location && (
+        {(mapSrc || location) && (
           <div id="lokacija" className="flex scroll-mt-4 flex-col gap-4 [grid-area:map] lg:gap-[18px]">
             <SectionHeading>Gde smo</SectionHeading>
-            {/* An embedded Google map (d18), loaded on tap (d32). */}
-            <MapEmbed
-              src={mapsEmbedSrc(location)}
-              title={`${name} na mapi`}
-              address={formatAddress(address, "short", " · ")}
-            />
+            {/* Google's embed code from the Studio (d18), loaded on tap (d32). */}
+            {mapSrc && <MapEmbed src={mapSrc} title={`${name} na mapi`} address={formatAddress(address, "short", " · ")} />}
             <div className="flex flex-col gap-4 lg:flex-row lg:flex-wrap lg:items-center lg:justify-between lg:gap-3">
               <AddressLines address={address} />
-              <ContactAction kind="directions" to={location} variant="primary" className="flex px-5 lg:h-12 lg:text-[15px]">
-                <Navigation aria-hidden="true" className="size-5" />
-                Navigacija do servisa
-              </ContactAction>
+              {location && (
+                <ContactAction kind="directions" to={location} variant="primary" className="flex px-5 lg:h-12 lg:text-[15px]">
+                  <Navigation aria-hidden="true" className="size-5" />
+                  Navigacija do servisa
+                </ContactAction>
+              )}
             </div>
           </div>
         )}

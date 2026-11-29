@@ -23,6 +23,8 @@ export type ShopSettings = {
   openingHours: OpeningHoursRow[]
   address?: Address
   location?: LatLng
+  // Google's embed HTML (or its src), pasted from Maps' "Embed a map".
+  mapEmbed?: string
 }
 
 export type Service = { _key: string; title: string; description?: string }

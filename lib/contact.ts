@@ -21,8 +21,24 @@ export const mapsHref = ({ lat, lng }: LatLng) =>
   `https://www.google.com/maps/search/?api=1&query=${lat},${lng}`
 export const mapsDirectionsHref = ({ lat, lng }: LatLng) =>
   `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`
-export const mapsEmbedSrc = ({ lat, lng }: LatLng) =>
-  `https://maps.google.com/maps?q=${lat},${lng}&z=16&output=embed`
+
+// Google's documented keyless embed (Maps → Share → Embed a map, d18): an iframe whose src
+// carries an opaque pb= code for the place. The Studio field takes the whole HTML or just the src.
+const EMBED_SRC = /^https:\/\/www\.google\.com\/maps\/embed\?pb=!\S+$/
+// The pb= code carries the label language of whoever copied it (!1s<lang>!2s<region>), and
+// Serbian there means Cyrillic. sr-Latn keeps street names in the site's Latin script.
+const EMBED_LANGUAGE = /(!1s)[A-Za-z]{2,3}(?:-[A-Za-z0-9]+)*(!2s[a-z]{2})(?=!|$)/g
+
+// The embed's src, read between its own quotes; undefined unless it is a Google embed with its code.
+// The Studio validates with this too, so a value it accepts is one the site can use.
+export function parseMapEmbed(embed?: string | null) {
+  const value = embed?.trim()
+  if (!value) return undefined
+  const src = value.match(/\bsrc=(["'])(.*?)\1/)?.[2] ?? value
+  return EMBED_SRC.test(src) ? src : undefined
+}
+
+export const mapsEmbedSrc = (embed?: string | null) => parseMapEmbed(embed)?.replace(EMBED_LANGUAGE, "$1sr-Latn$2")
 export const mailHref = (email: string) => `mailto:${email}`
 
 export type Address = { street: string; district?: string; postalCode?: string; city: string }
