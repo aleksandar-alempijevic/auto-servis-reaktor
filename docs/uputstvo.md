@@ -6,7 +6,7 @@ Sajt Auto Servisa Reaktor menja se u programu Sanity Studio, u pregledaču, bez 
 
 1. Prvi put: otvorite mejl od Sanity-ja koji je stigao na autoservisreaktor@gmail.com i kliknite na link za prihvatanje poziva.
 2. Izaberite **Google** i prijavite se nalogom autoservisreaktor@gmail.com.
-3. Svaki sledeći put otvorite [v0-auto-servis-reaktor.vercel.app/studio](https://v0-auto-servis-reaktor.vercel.app/studio) i sačuvajte ga u obeleživače. Kada sajt pređe na autoserviszvezdara.com, adresa postaje autoserviszvezdara.com/studio.
+3. Svaki sledeći put otvorite [autoserviszvezdara.com/studio](https://autoserviszvezdara.com/studio) i sačuvajte ga u obeleživače.
 
 ![Ekran za prijavu: izaberite Google](uputstvo/prijava.png)
 
