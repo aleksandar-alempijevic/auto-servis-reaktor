@@ -1,5 +1,6 @@
 import { defineArrayMember, defineField, defineType } from "sanity"
 import { HomeIcon } from "@sanity/icons/Home"
+import { parseMapEmbed } from "@/lib/contact"
 import { DAYS, belgradeClock, dayTitle, sortDays } from "@/lib/opening-hours"
 
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/
@@ -186,6 +187,19 @@ export const shopSettings = defineType({
       type: "geopoint",
       group: "location",
       description: "Geografska širina i dužina servisa, za mapu i navigaciju",
+    }),
+    defineField({
+      name: "mapEmbed",
+      title: "Google mapa — kod za ugradnju",
+      type: "text",
+      rows: 3,
+      group: "location",
+      description:
+        "U Google mapama otvorite servis, pa Podeli → Ugradite mapu → Kopiraj HTML, i nalepite ovde. Mora biti isto mesto kao tačka na mapi iznad.",
+      validation: (rule) =>
+        rule.custom((value?: string) =>
+          !value?.trim() || parseMapEmbed(value) ? true : "Nalepite ceo kod iz Google mapa (Podeli → Ugradite mapu)",
+        ),
     }),
   ],
 })
